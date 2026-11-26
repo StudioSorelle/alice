@@ -31,6 +31,24 @@
     { key: 'topic.stad',         val: 'Stad' },
     { key: 'topic.vlakken',      val: 'Vlakken' }
   ];
+  // XMas box: decoration styles and Christmas motifs (keys match prompts.json → xmas)
+  var XMAS_STYLES = [
+    { key: 'style.minimalist',    val: 'Minimalist' },
+    { key: 'style.geometric',     val: 'Geometric' },
+    { key: 'style.colorful',      val: 'Colorful' },
+    { key: 'style.monochromatic', val: 'Monochromatic' },
+    { key: 'style.softdreamy',    val: 'Soft and dreamy' }
+  ];
+  var XMAS_TOPICS = [
+    { key: 'xtopic.sneeuwvlok', val: 'Sneeuwvlok' },
+    { key: 'xtopic.kerstboom',  val: 'Kerstboom' },
+    { key: 'xtopic.ster',       val: 'Ster' },
+    { key: 'xtopic.hartjes',    val: 'Hartjes' },
+    { key: 'xtopic.initialen',  val: 'Initialen' },
+    { key: 'xtopic.rendier',    val: 'Rendier' },
+    { key: 'xtopic.sneeuwman',  val: 'Sneeuwman' },
+    { key: 'xtopic.zuurstok',   val: 'Zuurstok' }
+  ];
   var TIMES = [
     { key: 'time.30min', val: '30 minutes' },
     { key: 'time.1h',    val: '1 hour' },
@@ -42,10 +60,13 @@
     { key: 'diff.ambitious', val: 'Ambitious' }
   ];
 
-  // answers[0]=group, answers[1]=product, answers[2]=style, answers[3]=topic, answers[4]=time, answers[5]=level
+  // The box comes from the box selection page; it is no longer asked here.
+  // Server expects answers[0]=group, [1]=product, [2]=style, [3]=topic, [4]=time, [5]=level
+  var ANSWER_IDX = { group: 0, style: 2, topic: 3, time: 4, level: 5 };
+
   var state = {
-    step: 0, answers: [], products: [],
-    idea: '', ideaEn: '', imageCount: 0, currentImageUrl: '',
+    step: 0, answers: [], box: '',
+    idea: '', ideaEn: '', shape: '', imageCount: 0, currentImageUrl: '',
     paintTogether: null   // true=together, false=separate, null=not asked
   };
 
@@ -53,36 +74,25 @@
   function escHtml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function escAttr(s) { return String(s).replace(/"/g, '&quot;'); }
 
-  // Whether to show the "paint together or separate?" question
-  // Condition: group > 1 AND product is canvas (not mini, not tote)
+  function boxKey() { return window.boxKeyOf ? window.boxKeyOf(state.box) : 'canvas'; }
+  function isXmas() { return boxKey() === 'xmas'; }
+
+  // "Paint together or separately?" only makes sense for the canvas box with a group
   function needsTogetherStep() {
     var group = state.answers[0];
-    var box   = state.answers[1];
-    if (!group || group === 'Alone') return false;
-    if (!box) return false;
-    var lower = box.toLowerCase();
-    return lower.indexOf('mini') < 0 && lower.indexOf('tote') < 0;
+    return !!group && group !== 'Alone' && boxKey() === 'canvas';
   }
 
-  // Total visible steps (6 or 7)
-  function getTotalSteps() { return needsTogetherStep() ? 7 : 6; }
-
-  // Is the current step the together/separate question?
-  function isTogetherStep(step) { return needsTogetherStep() && step === 2; }
-
-  // Visual step numbers for each question type
-  function styleStep()  { return needsTogetherStep() ? 3 : 2; }
-  function topicStep()  { return needsTogetherStep() ? 4 : 3; }
-  function timeStep()   { return needsTogetherStep() ? 5 : 4; }
-  function levelStep()  { return needsTogetherStep() ? 6 : 5; }
-
-  // Map visual step → answers[] index (-1 = stored in state.paintTogether)
-  function getAnswerIdx(step) {
-    if (!needsTogetherStep()) return step;       // 6-step: direct map 0→0, 1→1, 2→2(style), 3→3(topic), 4→4(time), 5→5(level)
-    if (step <= 1) return step;
-    if (step === 2) return -1;                   // together step
-    return step - 1;                             // 3→2(style), 4→3(topic), 5→4(time), 6→5(level)
+  // Ordered list of question slots for the current box and answers
+  function getSlots() {
+    var slots = ['group'];
+    if (needsTogetherStep()) slots.push('together');
+    slots.push('style', 'topic');
+    if (!isXmas()) slots.push('time');
+    slots.push('level');
+    return slots;
   }
+  function currentSlot() { return getSlots()[state.step]; }
 
   function render() {
     var el = document.getElementById('inspire-flow');
@@ -90,30 +100,27 @@
     renderStep(el);
   }
 
+  function optionGrid(list, selected) {
+    var html = '<div class="option-grid" id="opt-grid">';
+    list.forEach(function (o) {
+      var sel = selected === o.val ? ' active' : '';
+      html += '<button class="option-btn' + sel + '" data-val="' + escAttr(o.val) + '">' + t(o.key) + '</button>';
+    });
+    return html + '</div>';
+  }
+
   function renderStep(el) {
+    var slots = getSlots();
     var step  = state.step;
-    var total = getTotalSteps();
-    var html  = '<p class="flow-step-num">' + t('common.step', { n: step + 1, total: total }) + '</p>';
+    var slot  = slots[step];
+    var xmas  = isXmas();
+    var html  = '<p class="flow-step-num">' + t('common.step', { n: step + 1, total: slots.length }) + '</p>';
 
-    if (step === 0) {
-      html += '<p class="flow-question">' + t('inspire.q.group') + '</p>';
-      html += '<div class="option-grid" id="opt-grid">';
-      GROUP_SIZES.forEach(function (g) {
-        var sel = state.answers[0] === g.val ? ' active' : '';
-        html += '<button class="option-btn' + sel + '" data-val="' + g.val + '">' + t(g.key) + '</button>';
-      });
-      html += '</div>';
+    if (slot === 'group') {
+      html += '<p class="flow-question">' + t(xmas ? 'inspire.q.group.xmas' : 'inspire.q.group') + '</p>';
+      html += optionGrid(GROUP_SIZES, state.answers[0]);
 
-    } else if (step === 1) {
-      html += '<p class="flow-question">' + t('inspire.q1') + '</p>';
-      html += '<div class="option-grid" id="opt-grid">';
-      state.products.forEach(function (p) {
-        var sel = state.answers[1] === p.name ? ' active' : '';
-        html += '<button class="option-btn' + sel + '" data-val="' + escAttr(p.name) + '">' + escHtml(p.name) + '</button>';
-      });
-      html += '</div>';
-
-    } else if (isTogetherStep(step)) {
+    } else if (slot === 'together') {
       html += '<p class="flow-question">' + t('inspire.q.together') + '</p>';
       html += '<div class="option-grid" id="opt-grid">';
       var togSel = state.paintTogether === true  ? ' active' : '';
@@ -122,22 +129,18 @@
       html += '<button class="option-btn' + sepSel + '" data-val="separate">' + t('inspire.together.no') + '</button>';
       html += '</div>';
 
-    } else if (step === styleStep()) {
-      html += '<p class="flow-question">' + t('inspire.q2') + '</p>';
-      html += '<div class="option-grid" id="opt-grid">';
-      STYLES.forEach(function (s) {
-        var sel = state.answers[2] === s.val ? ' active' : '';
-        html += '<button class="option-btn' + sel + '" data-val="' + s.val + '">' + t(s.key) + '</button>';
-      });
-      html += '</div>';
+    } else if (slot === 'style') {
+      html += '<p class="flow-question">' + t(xmas ? 'inspire.q2.xmas' : 'inspire.q2') + '</p>';
+      html += optionGrid(xmas ? XMAS_STYLES : STYLES, state.answers[2]);
 
-    } else if (step === topicStep()) {
-      html += '<p class="flow-question">' + t('inspire.q.topic') + '</p>';
-      html += '<input class="flow-other-input" id="topic-input" placeholder="' + escAttr(t('inspire.topic.ph')) + '" value="' + escAttr(state.answers[3] || '') + '" autocomplete="off">';
+    } else if (slot === 'topic') {
+      var topics = xmas ? XMAS_TOPICS : TOPICS;
+      html += '<p class="flow-question">' + t(xmas ? 'inspire.q.topic.xmas' : 'inspire.q.topic') + '</p>';
+      html += '<input class="flow-other-input" id="topic-input" placeholder="' + escAttr(t(xmas ? 'inspire.topic.ph.xmas' : 'inspire.topic.ph')) + '" value="' + escAttr(state.answers[3] && state.answers[3] !== '__any__' ? topicLabel(state.answers[3], topics) : '') + '" autocomplete="off">';
       html += '<p class="flow-hint">' + t('inspire.topic.en_note') + '</p>';
       html += '<p class="flow-hint">' + t('inspire.topic.hint') + '</p>';
       html += '<div class="option-grid topic-presets" id="topic-grid">';
-      TOPICS.forEach(function (tp) {
+      topics.forEach(function (tp) {
         var sel = state.answers[3] === tp.val ? ' active' : '';
         html += '<button class="option-btn' + sel + '" data-val="' + tp.val + '">' + t(tp.key) + '</button>';
       });
@@ -145,55 +148,44 @@
       html += '<button class="option-btn' + anySel + '" data-val="__any__">' + t('inspire.topic.any') + '</button>';
       html += '</div>';
 
-    } else if (step === timeStep()) {
+    } else if (slot === 'time') {
       html += '<p class="flow-question">' + t('inspire.q3') + '</p>';
-      html += '<div class="option-grid" id="opt-grid">';
-      TIMES.forEach(function (ti) {
-        var sel = state.answers[4] === ti.val ? ' active' : '';
-        html += '<button class="option-btn' + sel + '" data-val="' + ti.val + '">' + t(ti.key) + '</button>';
-      });
-      html += '</div>';
+      html += optionGrid(TIMES, state.answers[4]);
 
-    } else if (step === levelStep()) {
+    } else if (slot === 'level') {
       html += '<p class="flow-question">' + t('inspire.q4') + '</p>';
-      html += '<div class="option-grid" id="opt-grid">';
-      DIFFS.forEach(function (d) {
-        var sel = state.answers[5] === d.val ? ' active' : '';
-        html += '<button class="option-btn' + sel + '" data-val="' + d.val + '">' + t(d.key) + '</button>';
-      });
-      html += '</div>';
+      html += optionGrid(DIFFS, state.answers[5]);
     }
 
     html += '<div class="flow-nav">';
     if (step > 0) html += '<button class="flow-ghost-btn" id="flow-back">' + t('common.back') + '</button>';
-    html += '<button class="flow-next-btn" id="flow-next">' + (step === getTotalSteps() - 1 ? t('common.getidea') : t('common.next')) + '</button>';
+    html += '<button class="flow-next-btn" id="flow-next">' + (step === slots.length - 1 ? t('common.getidea') : t('common.next')) + '</button>';
     html += '</div>';
 
     el.innerHTML = html;
     bindStepEvents();
   }
 
+  // Preset topics are stored by value; show the translated label in the text field
+  function topicLabel(val, topics) {
+    var match = topics.filter(function (tp) { return tp.val === val; })[0];
+    return match ? t(match.key) : val;
+  }
+
+  function slotAnswered(slot) {
+    if (slot === 'together') return state.paintTogether !== null;
+    var v = state.answers[ANSWER_IDX[slot]];
+    return !!(v && v.length);
+  }
+
   function bindStepEvents() {
-    var step    = state.step;
+    var slot    = currentSlot();
     var nextBtn = document.getElementById('flow-next');
     var backBtn = document.getElementById('flow-back');
 
-    function updateNext() {
-      if (!nextBtn) return;
-      var ok = false;
-      if (isTogetherStep(step)) {
-        ok = state.paintTogether !== null;
-      } else if (step === topicStep()) {
-        // Topic is required: either typed something or picked a preset (including __any__)
-        ok = !!(state.answers[3] && state.answers[3].length > 0);
-      } else {
-        var idx = getAnswerIdx(step);
-        ok = idx >= 0 ? !!state.answers[idx] : false;
-      }
-      nextBtn.disabled = !ok;
-    }
+    function updateNext() { if (nextBtn) nextBtn.disabled = !slotAnswered(slot); }
 
-    if (isTogetherStep(step)) {
+    if (slot === 'together') {
       var grid = document.getElementById('opt-grid');
       if (grid) {
         grid.addEventListener('click', function (e) {
@@ -206,14 +198,13 @@
         });
       }
 
-    } else if (step === topicStep()) {
+    } else if (slot === 'topic') {
       var topicInput = document.getElementById('topic-input');
       var topicGrid  = document.getElementById('topic-grid');
 
       if (topicInput) {
         topicInput.addEventListener('input', function () {
           state.answers[3] = topicInput.value.trim() || '';
-          // Clear any active preset button if user is typing freely
           if (topicGrid) topicGrid.querySelectorAll('.option-btn').forEach(function (b) { b.classList.remove('active'); });
           updateNext();
         });
@@ -224,10 +215,7 @@
           if (!btn) return;
           var val = btn.getAttribute('data-val');
           state.answers[3] = val;
-          if (topicInput) {
-            // Fill the text field with the preset label (or clear it for __any__)
-            topicInput.value = val === '__any__' ? '' : btn.textContent;
-          }
+          if (topicInput) topicInput.value = val === '__any__' ? '' : btn.textContent;
           topicGrid.querySelectorAll('.option-btn').forEach(function (b) { b.classList.remove('active'); });
           btn.classList.add('active');
           updateNext();
@@ -240,9 +228,9 @@
         grid.addEventListener('click', function (e) {
           var btn = e.target.closest('.option-btn');
           if (!btn) return;
-          var val = btn.getAttribute('data-val');
-          var idx = getAnswerIdx(step);
-          if (idx >= 0) state.answers[idx] = val;
+          state.answers[ANSWER_IDX[slot]] = btn.getAttribute('data-val');
+          // Changing the group can add/remove the together step; reset its answer
+          if (slot === 'group') state.paintTogether = null;
           grid.querySelectorAll('.option-btn').forEach(function (b) { b.classList.remove('active'); });
           btn.classList.add('active');
           updateNext();
@@ -253,16 +241,8 @@
     if (nextBtn) {
       updateNext();
       nextBtn.addEventListener('click', function () {
-        if (isTogetherStep(step)) {
-          if (state.paintTogether === null) return;
-        } else if (step === topicStep()) {
-          var v = state.answers[3];
-          if (!v || !v.length) return;
-        } else {
-          var idx = getAnswerIdx(step);
-          if (idx < 0 || !state.answers[idx]) return;
-        }
-        if (step === getTotalSteps() - 1) {
+        if (!slotAnswered(slot)) return;
+        if (state.step === getSlots().length - 1) {
           submitInspire();
         } else {
           state.step++;
@@ -279,8 +259,9 @@
   function submitInspire() {
     var el = document.getElementById('inspire-flow');
     el.innerHTML = '<div class="flow-loading"><div class="flow-spinner"></div><p class="flow-loading-text">' + t('inspire.loading') + '</p></div>';
+    state.answers[1] = state.box;
     var qs = [t('inspire.q.group'), t('inspire.q1'), t('inspire.q2'), t('inspire.q.topic'), t('inspire.q3'), t('inspire.q4')];
-    var answers = state.answers.slice(0, 6).map(function (a, i) { return { question: qs[i] || '', answer: a || '' }; });
+    var answers = [0, 1, 2, 3, 4, 5].map(function (i) { return { question: qs[i] || '', answer: state.answers[i] || '' }; });
     fetch('/api/inspire', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -295,6 +276,7 @@
         if (data.error) { showError(data.error); return; }
         state.idea   = data.idea;
         state.ideaEn = data.ideaEn || data.idea;
+        state.shape  = data.shape || '';
         state.imageCount = 0;
         state.currentImageUrl = '';
         renderResult(document.getElementById('inspire-flow'));
@@ -306,7 +288,7 @@
     var html = '<div class="inspire-result">';
 
     if (state.currentImageUrl) {
-      html += '<img src="' + escAttr(state.currentImageUrl) + '" class="inspire-img inspire-img-full" alt="Generated painting idea">';
+      html += '<img src="' + escAttr(state.currentImageUrl) + '" class="inspire-img inspire-img-full" alt="Generated idea">';
     }
 
     html += '<div class="inspire-image-wrap" id="inspire-image-wrap">';
@@ -348,8 +330,9 @@
         idea: state.ideaEn,
         style: state.answers[2],
         topic: state.answers[3],
-        box: state.answers[1],
+        box: state.box,
         group: state.answers[0],
+        shape: state.shape,
         paintTogether: needsTogetherStep() ? state.paintTogether : null
       })
     })
@@ -385,19 +368,13 @@
   window.initInspire = function () {
     state.step = 0;
     state.answers = [];
+    state.box = window.getSelectedBox ? window.getSelectedBox() : '';
     state.idea = '';
     state.ideaEn = '';
+    state.shape = '';
     state.imageCount = 0;
     state.currentImageUrl = '';
     state.paintTogether = null;
-
-    var el = document.getElementById('inspire-flow');
-    if (!el) return;
-
-    if (state.products.length) { render(); return; }
-    fetch('/api/products')
-      .then(function (r) { return r.json(); })
-      .then(function (products) { state.products = products; render(); })
-      .catch(function () { state.products = []; render(); });
+    render();
   };
 })();

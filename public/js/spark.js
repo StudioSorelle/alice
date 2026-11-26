@@ -29,18 +29,18 @@
   function escAttr(s) { return String(s).replace(/"/g,'&quot;'); }
 
   // Returns the logical slot for the current display step.
-  // Slots: 0=product, 1=people, 2=time, 3=occasion, 4=acttype, 'hairpin'=hairpin size
+  // Slots: 1=people, 2=time, 3=occasion, 4=acttype, 'hairpin'=hairpin size.
+  // Slot 0 (product) is no longer asked: it comes from the box selection page.
   function getSlot(step) {
     if (isHairclip(state.answers[0])) {
-      if (step === 0) return 0;
-      if (step === 1) return 'hairpin';
-      return step - 1;
+      if (step === 0) return 'hairpin';
+      return step;
     }
-    return step;
+    return step + 1;
   }
 
   function getTotalSteps() {
-    return isHairclip(state.answers[0]) ? 6 : 5;
+    return isHairclip(state.answers[0]) ? 5 : 4;
   }
 
   function render() {
@@ -237,7 +237,7 @@
 
   window.initSpark = function () {
     state.step = 0;
-    state.answers = [];
+    state.answers = [window.getSelectedBox ? window.getSelectedBox() : ''];
     state.otherText = '';
     state.hairpinSize = '';
 

@@ -270,5 +270,103 @@
       "nl": "Tijd — 2+ uur: 3–5 elementen, eventueel met een achtergrond die uit meerdere lagen bestaat (bv. lucht + horizon + voorgrondobject — elk apart meegeteld). Meer dan 6 kleuren toegestaan, inclusief kleurverlopen of gemengde tinten. Simpele uitvoering: nette vlakke uitwerking van alle elementen, 1 detail-laag (outline of highlight) per element. Verfijnde uitvoering (zelfde elementen, meer techniek): 2+ detail-lagen per element (bv. outline + schaduw + highlight samen), fijner lijnwerk, gemengde kleurovergangen. Ruimte voor droogtijd tussen lagen.",
       "en": "Time — 2+ hours: 3–5 elements, optionally with a background consisting of multiple layers (e.g. sky + horizon + foreground object — each counted separately). More than 6 colours allowed, including gradients or mixed tints. Simple version: neat flat rendering of all elements, 1 detail layer (outline or highlight) per element. Refined version (same elements, more technique): 2+ detail layers per element (e.g. outline + shadow + highlight together), finer linework, blended colour transitions. Room for drying time between layers."
     }
+  },
+  "xmas": {
+    "intro_solo": {
+      "nl": "Je decoreert een eigen kerstbal om in de kerstboom te hangen. De vorm van de kerstbal is een {shape}. Je versiert de kerstbal door er parels op te kleven in een duidelijk patroon of motief.",
+      "en": "You are decorating your own Christmas ornament to hang in the Christmas tree. The ornament is shaped like a {shape}. You decorate it by attaching pearls to it in a clear pattern or motif."
+    },
+    "intro_group": {
+      "nl": "Jullie zijn met {count} personen en elke persoon decoreert een eigen kerstbal om in de kerstboom te hangen. De kerstballen hebben de vorm van een {shape}. Iedereen versiert de eigen kerstbal door er parels op te kleven in een duidelijk patroon of motief. De kerstballen zijn verschillend maar vormen samen een mooie, samenhangende set.",
+      "en": "There are {count} of you and each person decorates their own Christmas ornament to hang in the Christmas tree. The ornaments are shaped like a {shape}. Everyone decorates their own ornament by attaching pearls to it in a clear pattern or motif. The ornaments are different but form a beautiful, coordinated set together."
+    },
+    "colours": {
+      "nl": "Kleuren: gebruik parels in de warme Studio Sorelle-tinten — ivoor/crème, bordeauxrood, terracotta, warm zandkleur en beige.",
+      "en": "Colours: use pearls in the warm Studio Sorelle tones — ivory/cream, burgundy red, terracotta, warm sand and beige."
+    },
+    "shapes": {
+      "circle": {
+        "nl": "cirkel",
+        "en": "circle"
+      },
+      "heart": {
+        "nl": "hart",
+        "en": "heart"
+      },
+      "star": {
+        "nl": "ster",
+        "en": "star"
+      }
+    },
+    "styles": {
+      "Minimalist": {
+        "nl": "Stijl — Minimalistisch: weinig parels, veel lege ruimte op de kerstbal. Eén eenvoudige lijn of vorm die sterk is door zijn eenvoud.",
+        "en": "Style — Minimalist: few pearls, lots of empty space on the ornament. One simple line or shape that is strong through its simplicity."
+      },
+      "Geometric": {
+        "nl": "Stijl — Geometrisch: de parels vormen strakke geometrische patronen zoals rechte lijnen, driehoeken, ruiten of concentrische cirkels.",
+        "en": "Style — Geometric: the pearls form crisp geometric patterns such as straight lines, triangles, diamonds or concentric circles."
+      },
+      "Colorful": {
+        "nl": "Stijl — Kleurrijk: combineer alle parelkleuren uit de kit in een vrolijk, speels patroon met veel afwisseling.",
+        "en": "Style — Colourful: combine all pearl colours from the kit in a cheerful, playful pattern with lots of variation."
+      },
+      "Monochromatic": {
+        "nl": "Stijl — Monochroom: gebruik parels in één enkele kleur. Het patroon zelf zorgt voor het effect.",
+        "en": "Style — Monochrome: use pearls in one single colour. The pattern itself creates the effect."
+      },
+      "Soft and dreamy": {
+        "nl": "Stijl — Zacht en dromerig: zachte, lichte parelkleuren (ivoor, beige, zandkleur) in vloeiende, ronde lijnen. Romantisch en sereen.",
+        "en": "Style — Soft and dreamy: soft, light pearl colours (ivory, beige, sand) in flowing, rounded lines. Romantic and serene."
+      }
+    },
+    "topics": {
+      "Sneeuwvlok": {
+        "nl": "Motief: een sneeuwvlok, opgebouwd uit lijnen van parels die vanuit het midden naar buiten stralen.",
+        "en": "Motif: a snowflake, built from lines of pearls radiating outward from the centre."
+      },
+      "Kerstboom": {
+        "nl": "Motief: een kerstboom, met parels als contour en enkele parels als versiering of piek.",
+        "en": "Motif: a Christmas tree, with pearls forming the outline and a few pearls as baubles or a topper."
+      },
+      "Ster": {
+        "nl": "Motief: een ster, gevormd door parels, als centraal element op de kerstbal.",
+        "en": "Motif: a star, formed by pearls, as the central element on the ornament."
+      },
+      "Hartjes": {
+        "nl": "Motief: een of meerdere hartjes, gevormd door parels.",
+        "en": "Motif: one or more small hearts, formed by pearls."
+      },
+      "Initialen": {
+        "nl": "Motief: een initiaal of een korte naam, gelegd met parels. Kies duidelijke, eenvoudige letters.",
+        "en": "Motif: an initial or a short name, laid out in pearls. Choose clear, simple letters."
+      },
+      "Rendier": {
+        "nl": "Motief: een eenvoudig rendierhoofdje met gewei, in een simpele contour van parels.",
+        "en": "Motif: a simple reindeer head with antlers, in a simple outline of pearls."
+      },
+      "Sneeuwman": {
+        "nl": "Motief: een eenvoudige sneeuwman, opgebouwd uit twee of drie cirkels van parels.",
+        "en": "Motif: a simple snowman, built from two or three circles of pearls."
+      },
+      "Zuurstok": {
+        "nl": "Motief: een zuurstok met afwisselende strepen van parels in twee kleuren.",
+        "en": "Motif: a candy cane with alternating stripes of pearls in two colours."
+      }
+    },
+    "level": {
+      "Relaxed": {
+        "nl": "Niveau — Ontspannen: heel eenvoudig. Eén lijn of rand van parels, of één kleine, simpele vorm. Haalbaar voor iedereen, zonder voorkennis.",
+        "en": "Level — Relaxed: very simple. One line or border of pearls, or one small, simple shape. Achievable for everyone, without prior experience."
+      },
+      "Balanced": {
+        "nl": "Niveau — Gebalanceerd: een eenvoudig patroon of motief met 2–3 elementen (bv. een motief in het midden plus een rand). Nog steeds goed haalbaar zonder voorkennis.",
+        "en": "Level — Balanced: a simple pattern or motif with 2–3 elements (e.g. a central motif plus a border). Still easily achievable without prior experience."
+      },
+      "Ambitious": {
+        "nl": "Niveau — Ambitieus: een gedetailleerd patroon dat de hele kerstbal bedekt, met meerdere parelkleuren en een duidelijke opbouw. Vraagt geduld, maar blijft haalbaar voor een amateur.",
+        "en": "Level — Ambitious: a detailed pattern covering the whole ornament, with several pearl colours and a clear structure. Takes patience, but remains achievable for an amateur."
+      }
+    }
   }
 }

@@ -19,13 +19,17 @@
   function filtered() {
     return state.moments.filter(function (m) {
       if (state.occasionFilter && m.occasion !== state.occasionFilter) return false;
-      if (state.boxFilter) {
-        var lower = (m.product || '').toLowerCase();
-        var boxKey = lower.indexOf('mini') >= 0 ? 'mini' : lower.indexOf('tote') >= 0 ? 'tote' : 'canvas';
-        if (boxKey !== state.boxFilter) return false;
-      }
+      if (state.boxFilter && window.boxKeyOf(m.product) !== state.boxFilter) return false;
       return true;
     });
+  }
+
+  // Box filter buttons: every box type that has at least one photo, in a fixed order
+  var BOX_ORDER = ['canvas', 'mini', 'tote', 'baby', 'hairclip', 'xmas'];
+  function presentBoxes() {
+    var seen = {};
+    state.moments.forEach(function (m) { seen[window.boxKeyOf(m.product)] = true; });
+    return BOX_ORDER.filter(function (k) { return seen[k]; });
   }
 
   function uniqueOccasions() {
@@ -62,7 +66,7 @@
       html += '<span class="gallery-filter-sep"></span>';
     }
     // Box type filters
-    ['', 'canvas', 'mini', 'tote'].forEach(function (box) {
+    [''].concat(presentBoxes()).forEach(function (box) {
       var label = box ? t('gallery.filter.' + box) : t('gallery.filter.all');
       html += '<button class="gallery-filter-btn box-filter' + (state.boxFilter === (box || null) ? ' active' : '') + '" data-box="' + escHtml(box) + '">' + label + '</button>';
     });

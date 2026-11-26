@@ -24,6 +24,16 @@
   </div>
 </div>
 
+<!-- ── BOX SELECTION (after login, before home) ── -->
+<div id="view-boxselect" class="auth-gate" style="display:none">
+  <div class="auth-card boxselect-card">
+    <img src="/assets/logo.png" alt="Studio Sorelle" class="auth-logo" onerror="this.style.display='none'">
+    <h2 class="auth-title" data-i18n="box.title">Which box do you have?</h2>
+    <p class="auth-sub" data-i18n="box.sub">Choose your box so we can show you everything that belongs to it.</p>
+    <div class="option-grid boxselect-grid" id="boxselect-grid"></div>
+  </div>
+</div>
+
 <nav class="nav" id="mainNav">
   <a href="#" class="nav-logo" data-view="home" data-i18n="nav.brand">Studio Sorelle</a>
   <div class="nav-right">
@@ -32,9 +42,11 @@
       <li><a href="https://open.spotify.com/user/31mgcv55qjxjlsvw3stg7me2ujkq" target="_blank" rel="noopener" data-i18n="nav.spotify">Set the mood</a></li>
       <li><a href="#" data-view="inspire" data-i18n="nav.inspire">Find your moment</a></li>
       <li><a href="#" data-view="gallery" data-i18n="nav.gallery">Gallery</a></li>
-      <li><a href="#" data-view="spark" data-i18n="nav.spark">Spark your moment</a></li>
-      <li><a href="#" data-view="mix" data-i18n="nav.mix">Mix your moment</a></li>
+      <li data-box-hide="xmas"><a href="#" data-view="spark" data-i18n="nav.spark">Spark your moment</a></li>
+      <li data-box-hide="xmas"><a href="#" data-view="mix" data-i18n="nav.mix">Mix your moment</a></li>
       <li><a href="#" data-view="moment" data-i18n="nav.share">Share your moment</a></li>
+      <li data-box-only="xmas"><a href="#" data-view="learn" data-i18n="nav.learn">Learn your moment</a></li>
+      <li><a href="#" class="change-box-link" data-action="change-box" data-i18n="nav.changebox">Change box</a></li>
     </ul>
     <button class="lang-btn" id="langToggle">NL</button>
   </div>
@@ -50,7 +62,8 @@
         <img src="/assets/logo.png" alt="Studio Sorelle" class="hero-logo" onerror="this.style.display='none'">
         <p class="eyebrow" data-i18n="hero.eyebrow">Your kit is open. Now what?</p>
         <h1 class="hero-title">create moments.</h1>
-        <p class="hero-body" data-i18n="hero.body">Six colours, three ways to make something together. Mix, find your theme, or let chance decide.</p>
+        <p class="hero-body" data-i18n="hero.body" data-i18n-xmas="hero.body.xmas">Six colours, three ways to make something together. Mix, find your theme, or let chance decide.</p>
+        <p class="hero-box"><span data-i18n="box.current">Your box:</span> <strong id="currentBoxName"></strong> · <a href="#" class="change-box-link" data-action="change-box" data-i18n="nav.changebox">Change box</a></p>
       </div>
       <div class="hero-swatches">
         <a href="https://open.spotify.com/user/31mgcv55qjxjlsvw3stg7me2ujkq" target="_blank" rel="noopener" class="swatch-tile" style="background:#d8c2a7">
@@ -63,7 +76,7 @@
           <p class="tile-num">02</p>
           <div class="tile-visual"><span class="tile-vis-q">?</span></div>
           <h2 class="tile-title" data-i18n="tile.inspire.title">Find your moment</h2>
-          <p class="tile-desc" data-i18n="tile.inspire.desc">Let yourself be surprised: answer a couple of questions and receive a painting idea made just for your mood.</p>
+          <p class="tile-desc" data-i18n="tile.inspire.desc" data-i18n-xmas="tile.inspire.desc.xmas">Let yourself be surprised: answer a couple of questions and receive a painting idea made just for your mood.</p>
         </button>
         <button class="swatch-tile st-dark" style="background:#5c4b3a" data-view="gallery">
           <p class="tile-num">03</p>
@@ -71,13 +84,13 @@
           <h2 class="tile-title" data-i18n="tile.gallery.title">View the gallery</h2>
           <p class="tile-desc" data-i18n="tile.gallery.desc">See what other Sorelle painters created.</p>
         </button>
-        <button class="swatch-tile st-dark" style="background:#6a1f2a" data-view="spark">
+        <button class="swatch-tile st-dark" style="background:#6a1f2a" data-view="spark" data-box-hide="xmas">
           <p class="tile-num">04</p>
           <div class="tile-visual"><div class="tile-vis-spark"></div></div>
           <h2 class="tile-title" data-i18n="tile.spark.title">Spark your moment</h2>
           <p class="tile-desc" data-i18n="tile.spark.desc">Answer some questions, and you'll unlock seven playful challenges to keep the moment alive.</p>
         </button>
-        <button class="swatch-tile" style="background:#f4e9dd" data-view="mix">
+        <button class="swatch-tile" style="background:#f4e9dd" data-view="mix" data-box-hide="xmas">
           <p class="tile-num">05</p>
           <div class="tile-visual"><div class="tile-vis-wheel"></div></div>
           <h2 class="tile-title" data-i18n="tile.mix.title">Mix your moment</h2>
@@ -87,7 +100,13 @@
           <p class="tile-num">06</p>
           <div class="tile-visual"><span class="tile-vis-share">&#9829;</span></div>
           <h2 class="tile-title" data-i18n="tile.share.title">Share your moment</h2>
-          <p class="tile-desc" data-i18n="tile.share.desc">Upload a photo of your painting and capture the moment forever.</p>
+          <p class="tile-desc" data-i18n="tile.share.desc" data-i18n-xmas="tile.share.desc.xmas">Upload a photo of your painting and capture the moment forever.</p>
+        </button>
+        <button class="swatch-tile st-dark" style="background:#5c4b3a" data-view="learn" data-box-only="xmas">
+          <p class="tile-num">07</p>
+          <div class="tile-visual"><span class="tile-vis-q">&#10022;</span></div>
+          <h2 class="tile-title" data-i18n="tile.learn.title">Learn your moment</h2>
+          <p class="tile-desc" data-i18n="tile.learn.desc">Step-by-step instructions to make your ornament.</p>
         </button>
       </div>
     </div>
@@ -151,7 +170,7 @@
     <div class="view-header">
       <p class="eyebrow" data-i18n="view.inspire.eyebrow">Tool 02</p>
       <h2 class="view-title" data-i18n="view.inspire.title">Find your moment</h2>
-      <p class="view-sub" data-i18n="view.inspire.sub">Five questions, one painting idea made for your group and your four canvases.</p>
+      <p class="view-sub" data-i18n="view.inspire.sub" data-i18n-xmas="view.inspire.sub.xmas">Five questions, one painting idea made for your group and your four canvases.</p>
     </div>
     <div id="inspire-flow" class="flow-container"></div>
   </section>
@@ -171,7 +190,7 @@
     <div class="view-header">
       <p class="eyebrow" data-i18n="view.share.eyebrow">Tool 04</p>
       <h2 class="view-title" data-i18n="view.share.title">Share your moment</h2>
-      <p class="view-sub" data-i18n="view.share.sub">Three steps — your moment saved.</p>
+      <p class="view-sub" data-i18n="view.share.sub" data-i18n-xmas="view.share.sub.xmas">Three steps — your moment saved.</p>
     </div>
     <div id="moment-flow" class="flow-container"></div>
   </section>
@@ -184,6 +203,18 @@
       <p class="view-sub" data-i18n="view.gallery.sub">Every Sorelle evening is different. See what other painters created and find inspiration for your own moment.</p>
     </div>
     <div id="gallery-flow" class="gallery-container"></div>
+  </section>
+
+  <!-- ── LEARN (XMas box instructions) ── -->
+  <section id="view-learn" class="view">
+    <div class="view-header">
+      <p class="eyebrow" data-i18n="view.learn.eyebrow">Instructions</p>
+      <h2 class="view-title" data-i18n="view.learn.title">Learn your moment</h2>
+      <p class="view-sub" data-i18n="view.learn.sub">Everything you need to know to decorate your ornament.</p>
+    </div>
+    <div class="flow-container">
+      <p class="learn-placeholder" data-i18n="learn.placeholder">The step-by-step instructions are coming soon.</p>
+    </div>
   </section>
 
 </main>

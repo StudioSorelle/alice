@@ -13,8 +13,8 @@
   function render() {
     var el = document.getElementById('moment-flow');
     if (!el) return;
-    if (state.step === 0) renderProduct(el);
-    else if (state.step === 1) renderUpload(el);
+    // Step 0 (which box) is no longer asked: the box comes from the box selection page
+    if (state.step === 1) renderUpload(el);
     else if (state.step === 2) renderDetails(el);
   }
 
@@ -48,7 +48,7 @@
 
   // ── Step 2: upload photo ──
   function renderUpload(el) {
-    var html = '<p class="flow-step-num">' + t('common.step', { n: 2, total: 3 }) + '</p>';
+    var html = '<p class="flow-step-num">' + t('common.step', { n: 1, total: 2 }) + '</p>';
     html += '<p class="flow-question">' + t('share.upload.label') + '</p>';
 
     if (state.previewUrl) {
@@ -64,7 +64,6 @@
     }
 
     html += '<div class="flow-nav">';
-    html += '<button class="flow-ghost-btn" id="flow-back">' + t('common.back') + '</button>';
     html += '<button class="flow-next-btn" id="flow-next"' + (state.file ? '' : ' disabled') + '>' + t('common.next') + '</button>';
     html += '</div>';
     el.innerHTML = html;
@@ -86,12 +85,11 @@
     }
     if (changeBtn) changeBtn.addEventListener('click', function () { state.file = null; state.previewUrl = null; render(); });
     if (nextBtn) nextBtn.addEventListener('click', function () { state.step = 2; render(); });
-    if (backBtn) backBtn.addEventListener('click', function () { state.step = 0; render(); });
   }
 
   // ── Step 3: optional details ──
   function renderDetails(el) {
-    var html = '<p class="flow-step-num">' + t('common.step', { n: 3, total: 3 }) + '</p>';
+    var html = '<p class="flow-step-num">' + t('common.step', { n: 2, total: 2 }) + '</p>';
     html += '<p class="flow-question">' + t('share.details.label') + '</p>';
 
     html += '<p class="share-field-label">' + t('share.occasion.label') + '</p>';
@@ -201,8 +199,9 @@
   }
 
   window.initMoment = function () {
-    state.step = 0;
-    state.product = null; state.file = null; state.previewUrl = null;
+    state.step = 1;
+    state.product = window.getSelectedBox ? window.getSelectedBox() : null;
+    state.file = null; state.previewUrl = null;
     state.occasion = null; state.quote = ''; state.description = ''; state.authorName = ''; state.socialConsent = false;
 
     var el = document.getElementById('moment-flow');

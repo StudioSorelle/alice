@@ -1,5 +1,128 @@
 (function () {
-  var VIEWS = ['home', 'mix', 'inspire', 'spark', 'moment', 'gallery'];
+  var VIEWS = ['home', 'mix', 'inspire', 'spark', 'moment', 'gallery', 'learn'];
+
+  // ── Box type (same mapping as getBoxKey() in server.js) ──
+  window.boxKeyOf = function (productName) {
+    var lower = (productName || '').toLowerCase();
+    if (lower.indexOf('xmas') >= 0 || lower.indexOf('christmas') >= 0 || lower.indexOf('kerst') >= 0) return 'xmas';
+    if (lower.indexOf('mini') >= 0) return 'mini';
+    if (lower.indexOf('tote') >= 0) return 'tote';
+    if (lower.indexOf('hairclip') >= 0 || lower.indexOf('dazzl') >= 0) return 'hairclip';
+    if (lower.indexOf('baby') >= 0) return 'baby';
+    return 'canvas';
+  };
+
+  // Selected box is stored in the browser only
+  function getBox() {
+    try { return JSON.parse(localStorage.getItem('alice_box') || 'null'); } catch (e) { return null; }
+  }
+  function setBox(product) {
+    try { localStorage.setItem('alice_box', JSON.stringify({ id: product.id, name: product.name })); } catch (e) {}
+  }
+  function clearBox() {
+    try { localStorage.removeItem('alice_box'); } catch (e) {}
+  }
+  window.getSelectedBox = function () {
+    var b = getBox();
+    return b ? b.name : '';
+  };
+
+  function escHtml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+  function setAppVisible(visible) {
+    var nav = document.getElementById('mainNav');
+    var main = document.querySelector('main');
+    if (nav) nav.style.display = visible ? '' : 'none';
+    if (main) main.style.display = visible ? '' : 'none';
+  }
+
+  function applyBox(name) {
+    var key = window.boxKeyOf(name);
+    document.body.setAttribute('data-box', key);
+
+    document.querySelectorAll('[data-box-hide]').forEach(function (el) {
+      el.style.display = el.getAttribute('data-box-hide').split(' ').indexOf(key) >= 0 ? 'none' : '';
+    });
+    document.querySelectorAll('[data-box-only]').forEach(function (el) {
+      el.style.display = el.getAttribute('data-box-only').split(' ').indexOf(key) >= 0 ? '' : 'none';
+    });
+
+    // Box-specific texts: swap the i18n key, then refresh all texts
+    document.querySelectorAll('[data-i18n-xmas]').forEach(function (el) {
+      if (!el.getAttribute('data-i18n-default')) el.setAttribute('data-i18n-default', el.getAttribute('data-i18n'));
+      el.setAttribute('data-i18n', key === 'xmas' ? el.getAttribute('data-i18n-xmas') : el.getAttribute('data-i18n-default'));
+    });
+    if (window.setLang) window.setLang(window.currentLang || 'en');
+
+    // Renumber visible tiles and tell the grid how many there are
+    var grid = document.querySelector('.hero-swatches');
+    if (grid) {
+      var visible = Array.prototype.filter.call(grid.querySelectorAll('.swatch-tile'), function (el) { return el.style.display !== 'none'; });
+      visible.forEach(function (el, i) {
+        var num = el.querySelector('.tile-num');
+        if (num) num.textContent = (i < 9 ? '0' : '') + (i + 1);
+      });
+      // Odd number of tiles: the last one spans two columns so the grid has no gap
+      grid.querySelectorAll('.tile-wide').forEach(function (el) { el.classList.remove('tile-wide'); });
+      if (visible.length % 2 === 1) visible[visible.length - 1].classList.add('tile-wide');
+    }
+
+    var nameEl = document.getElementById('currentBoxName');
+    if (nameEl) nameEl.textContent = name;
+  }
+
+  function showBoxSelect(products, errorMsg) {
+    var gate = document.getElementById('view-boxselect');
+    var grid = document.getElementById('boxselect-grid');
+    setAppVisible(false);
+    if (gate) gate.style.display = '';
+    if (!grid) return;
+    if (!products || !products.length) {
+      grid.innerHTML = '<p class="auth-error">' + escHtml(errorMsg || (window.t ? window.t('common.retry') : 'Try again')) + '</p>';
+      return;
+    }
+    var saved = getBox();
+    grid.innerHTML = products.map(function (p) {
+      var sel = saved && saved.name === p.name ? ' active' : '';
+      return '<button class="option-btn' + sel + '" data-box-id="' + p.id + '">' + escHtml(p.name) + '</button>';
+    }).join('');
+    grid.onclick = function (e) {
+      var btn = e.target.closest('[data-box-id]');
+      if (!btn) return;
+      var id = btn.getAttribute('data-box-id');
+      var product = products.filter(function (p) { return String(p.id) === id; })[0];
+      if (!product) return;
+      setBox(product);
+      enterApp(product.name);
+    };
+  }
+
+  function enterApp(boxName) {
+    var gate = document.getElementById('view-boxselect');
+    if (gate) gate.style.display = 'none';
+    applyBox(boxName);
+    setAppVisible(true);
+    showView('home');
+  }
+
+  // After login: make sure a valid (still active) box is selected
+  function ensureBox(forceSelect) {
+    fetch('/api/products')
+      .then(function (r) { return r.json(); })
+      .then(function (products) {
+        var saved = getBox();
+        var stillActive = saved && products.some(function (p) { return p.name === saved.name; });
+        if (saved && !stillActive) clearBox();
+        if (forceSelect || !stillActive) showBoxSelect(products);
+        else enterApp(saved.name);
+      })
+      .catch(function () {
+        // Offline / server hiccup: keep using the saved box if there is one
+        var saved = getBox();
+        if (saved && !forceSelect) enterApp(saved.name);
+        else showBoxSelect([], window.t ? window.t('common.retry') : 'Try again');
+      });
+  }
 
   // ── Auth ──
   function getAuth() {
@@ -26,9 +149,8 @@
       }
       return false;
     }
+    // Logged in: nav/main stay hidden until a box is selected (see ensureBox)
     if (gate) gate.style.display = 'none';
-    if (nav) nav.style.display = '';
-    if (main) main.style.display = '';
     return true;
   }
 
@@ -50,8 +172,7 @@
         .then(function (data) {
           if (data.valid) {
             localStorage.setItem('alice_auth', JSON.stringify({ code: code, expiresAt: data.expiresAt }));
-            checkAuth();
-            showView('home');
+            if (checkAuth()) ensureBox(false);
           } else {
             if (errorEl) errorEl.style.display = '';
             if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = window.t ? window.t('auth.submit') : 'Unlock'; }
@@ -91,6 +212,7 @@
     if (name === 'moment' && typeof window.initMoment === 'function') setTimeout(window.initMoment, 60);
     if (name === 'gallery' && typeof window.initGallery === 'function') setTimeout(window.initGallery, 60);
   }
+  window.showView = showView;
 
   function init() {
     var nav = document.getElementById('mainNav');
@@ -103,7 +225,7 @@
     }
 
     initAuthForm();
-    checkAuth();
+    if (checkAuth()) ensureBox(false);
 
     function toggleLang() { window.setLang(window.currentLang === 'en' ? 'nl' : 'en'); }
     var langBtn = document.getElementById('langToggle');
@@ -130,6 +252,12 @@
     if (feedbackOverlay) feedbackOverlay.addEventListener('click', function (e) { if (e.target === feedbackOverlay) feedbackOverlay.style.display = 'none'; });
 
     document.addEventListener('click', function (e) {
+      var changeBox = e.target.closest('[data-action="change-box"]');
+      if (changeBox) {
+        e.preventDefault();
+        ensureBox(true);
+        return;
+      }
       var target = e.target.closest('[data-view]');
       if (!target) return;
       e.preventDefault();

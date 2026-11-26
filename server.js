@@ -82,6 +82,8 @@ function getCurrentSeason() {
 
 function getBoxKey(productName) {
   var lower = (productName || '').toLowerCase();
+  // Checked first so the XMas box never falls through to another key
+  if (lower.indexOf('xmas') >= 0 || lower.indexOf('christmas') >= 0 || lower.indexOf('kerst') >= 0) return 'xmas';
   if (lower.indexOf('mini') >= 0) return 'mini';
   if (lower.indexOf('tote') >= 0) return 'tote';
   if (lower.indexOf('hairclip') >= 0 || lower.indexOf('dazzl') >= 0) return 'hairclip';
@@ -161,11 +163,56 @@ app.post('/api/inspire', function (req, res) {
   var paintTogether = req.body.paintTogether; // true | false | null (not applicable)
   if (!answers || !Array.isArray(answers) || !answers.length)
     return res.status(400).json({ error: 'Please answer the questions first.' });
+  var box = answers[1] ? answers[1].answer : '';
+  if (getBoxKey(box) === 'xmas') {
+    // Shape is picked once here and returned, so the image uses the same shape as the text
+    var shape = XMAS_SHAPES[Math.floor(Math.random() * XMAS_SHAPES.length)];
+    return res.json({
+      idea:   buildXmasIdea(answers, lang, shape),
+      ideaEn: buildXmasIdea(answers, 'en', shape),
+      shape:  shape
+    });
+  }
   res.json({
     idea:   buildInspireIdea(answers, lang, paintTogether),
     ideaEn: buildInspireIdea(answers, 'en',  paintTogether)
   });
 });
+
+var XMAS_SHAPES = ['circle', 'heart', 'star'];
+
+function buildXmasIdea(answers, lang, shape) {
+  var l = lang === 'nl' ? 'nl' : 'en';
+  var X = PROMPTS.xmas;
+  // answers[0]=group, answers[1]=product, answers[2]=style, answers[3]=topic, answers[5]=level (no time question)
+  var group = answers[0] ? answers[0].answer : 'Alone';
+  var style = answers[2] ? answers[2].answer : '';
+  var topic = answers[3] ? (answers[3].answer || '').trim() : '';
+  var level = answers[5] ? answers[5].answer : 'Balanced';
+  var shapeName = (X.shapes[shape] || X.shapes.circle)[l];
+  var parts = [];
+
+  var intro = group === 'Alone' ? X.intro_solo[l] : X.intro_group[l].replace(/\{count\}/g, group);
+  parts.push(intro.replace(/\{shape\}/g, shapeName));
+
+  var styleDef = X.styles[style];
+  if (styleDef && styleDef[l]) parts.push(styleDef[l]);
+
+  if (topic && topic !== '__any__') {
+    var topicDef = X.topics[topic];
+    if (topicDef && topicDef[l]) parts.push(topicDef[l]);
+    else parts.push(l === 'nl'
+      ? 'Motief: ' + topic + '. Dit is het centrale motief op de kerstbal, gelegd met parels.'
+      : 'Motif: ' + topic + '. This is the central motif on the ornament, laid out in pearls.');
+  }
+
+  parts.push(X.colours[l]);
+
+  var levelDef = X.level[level];
+  if (levelDef && levelDef[l]) parts.push(levelDef[l]);
+
+  return parts.join('\n\n');
+}
 
 // ── Spark (DB-based randomizer, no AI) ──
 app.post('/api/spark', async (req, res) => {
@@ -298,6 +345,8 @@ var MINI_PROMPT_SUFFIX = 'acrylic paint on a small square canvas with clearly vi
 
 var TOTE_PROMPT_SUFFIX = 'acrylic paint on a white cotton tote bag with clearly visible brushstrokes, fabric texture visible beneath the paint, photographed flat lay on a clean light background, bold simple graphic design that works on textile, a beginner can paint this on a tote bag, Studio Sorelle tote kit reference image';
 
+var XMAS_PROMPT_SUFFIX = 'pearls in warm Studio Sorelle colours: ivory and cream, deep burgundy red (#6a1f2a), terracotta (#c48a6a), warm sand (#ffe7c2) and beige (#d8c2a7), photographed on a soft warm cream background with a hint of festive Christmas atmosphere (a few out-of-focus fir branches or warm fairy lights), pearls sharply in focus, simple pattern a beginner can recreate, Studio Sorelle Christmas kit reference image';
+
 function trimIdea(text, maxLen) {
   if (text.length <= maxLen) return text;
   var cut = text.slice(0, maxLen);
@@ -309,7 +358,7 @@ function trimIdea(text, maxLen) {
 
 app.post('/api/generate-image', async (req, res) => {
   if (!replicate) return res.status(503).json({ error: 'Image generation not configured. Set REPLICATE_API_TOKEN.' });
-  const { idea, style, topic, box, group, paintTogether } = req.body;
+  const { idea, style, topic, box, group, paintTogether, shape } = req.body;
   try {
     const boxKey    = getBoxKey(box || '');
     const groupVal  = group || 'Alone';
@@ -318,7 +367,15 @@ app.post('/api/generate-image', async (req, res) => {
     // Build product intro: exact number of physical items must appear in the image
     var productIntro;
 
-    if (boxKey === 'mini') {
+    if (boxKey === 'xmas') {
+      const shapeEn = XMAS_SHAPES.indexOf(shape) >= 0 ? shape : 'circle';
+      const ornament = shapeEn + '-shaped Christmas tree ornament';
+      if (count === 1) {
+        productIntro = 'Studio Sorelle limited edition Christmas kit. Generate a photorealistic image of a single handmade ' + ornament + ' (approximately 8 cm), decorated with small pearls glued onto its surface in a clear, recognisable pattern. The ornament hangs from a thin ribbon and is fully visible.';
+      } else {
+        productIntro = 'Studio Sorelle limited edition Christmas kit for ' + count + ' people. Generate a photorealistic image showing exactly ' + count + ' handmade ' + ornament + 's (approximately 8 cm each) side by side, one per person. Every ornament must be clearly and fully visible. Each ornament is decorated with small pearls glued onto its surface in a different but coordinating pattern, so together they form one set.';
+      }
+    } else if (boxKey === 'mini') {
       // Mini: every person gets 2 canvases → total = count × 2
       const total = count * 2;
       if (count === 1) {
@@ -366,7 +423,8 @@ app.post('/api/generate-image', async (req, res) => {
       || 'acrylic painting, simple beginner-friendly composition';
 
     // Presentation suffix: how the output photo should look
-    const presentationSuffix = boxKey === 'tote' ? TOTE_PROMPT_SUFFIX
+    const presentationSuffix = boxKey === 'xmas' ? XMAS_PROMPT_SUFFIX
+      : boxKey === 'tote' ? TOTE_PROMPT_SUFFIX
       : boxKey === 'mini' && count > 1 ? 'acrylic paint on small square canvases with clearly visible loose brushstrokes, photographed as a clean flat-lay on a light neutral surface, all canvases fully visible in the frame, very simple motifs a beginner can paint in under an hour, Studio Sorelle mini kit reference image'
       : boxKey === 'mini' ? MINI_PROMPT_SUFFIX
       : boxKey === 'hairclip' ? 'photorealistic rhinestone hairclip on a clean neutral background, gems clearly in focus, Studio Sorelle dazzle kit reference image'
@@ -379,7 +437,9 @@ app.post('/api/generate-image', async (req, res) => {
 
     // Multi-panel canvases side-by-side need wider aspect ratio
     var aspectRatio;
-    if (paintTogether === false) {
+    if (boxKey === 'xmas') {
+      aspectRatio = count >= 3 ? '16:9' : count === 2 ? '4:3' : '1:1';
+    } else if (paintTogether === false) {
       aspectRatio = '1:1';  // separate painting: always show one square canvas
     } else if (boxKey === 'tote') {
       aspectRatio = '2:3';
@@ -463,6 +523,20 @@ app.get('/api/admin/moments', adminAuth, async (req, res) => {
 });
 
 // ── Admin: products ──
+// Admin list includes inactive products, so they can be switched back on
+app.get('/api/admin/products', adminAuth, async (req, res) => {
+  try {
+    const result = await db.query('SELECT id, name, active FROM products ORDER BY sort_order, name');
+    res.json(result.rows);
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+app.patch('/api/admin/products/:id', adminAuth, async (req, res) => {
+  try {
+    const active = req.body.active ? 1 : 0;
+    await db.query('UPDATE products SET active = ? WHERE id = ?', [active, req.params.id]);
+    res.json({ ok: true, active });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
 app.post('/api/admin/products', adminAuth, async (req, res) => {
   try {
     const { name } = req.body;

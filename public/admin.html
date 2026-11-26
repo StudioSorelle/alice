@@ -245,14 +245,26 @@
 
   // ── Products ──
   function loadProducts() {
-    fetch('/api/products').then(function (r) { return r.json(); }).then(function (items) {
+    // Admin endpoint lists inactive products too, so they can be switched back on
+    fetch('/api/admin/products', { headers: authHeader() }).then(function (r) { return r.json(); }).then(function (items) {
       var ul = document.getElementById('product-list');
       if (!items.length) { ul.innerHTML = '<li class="empty-msg">No products yet.</li>'; return; }
       ul.innerHTML = items.map(function (p) {
-        return '<li class="item-row"><span>' + esc(p.name) + '</span>' +
-          '<button class="item-del" data-id="' + p.id + '" data-type="products">Remove</button></li>';
+        var on = Number(p.active) === 1;
+        return '<li class="item-row"><span>' + esc(p.name) + ' <span class="badge ' + (on ? 'active' : 'expired') + '">' + (on ? 'Active' : 'Inactive') + '</span></span>' +
+          '<span><button class="item-del item-toggle" data-id="' + p.id + '" data-active="' + (on ? 1 : 0) + '">' + (on ? 'Switch off' : 'Switch on') + '</button>' +
+          '<button class="item-del" data-id="' + p.id + '" data-type="products">Remove</button></span></li>';
       }).join('');
-      ul.querySelectorAll('.item-del').forEach(attachDel);
+      ul.querySelectorAll('.item-del:not(.item-toggle)').forEach(attachDel);
+      ul.querySelectorAll('.item-toggle').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var makeActive = btn.dataset.active !== '1';
+          btn.disabled = true;
+          fetch('/api/admin/products/' + btn.dataset.id, { method: 'PATCH', headers: authHeader(), body: JSON.stringify({ active: makeActive }) })
+            .then(loadProducts)
+            .catch(function () { btn.disabled = false; });
+        });
+      });
     });
   }
 

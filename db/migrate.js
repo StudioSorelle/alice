@@ -941,6 +941,17 @@ async function migrate() {
       console.log('v4 migration: added Hairclip (inactive) and Baby (active) products');
     }
 
+    // v6: Limited Edition XMas Box (active; switch off in admin when the season ends)
+    var v6 = await db.query("SELECT version FROM migration_versions WHERE version = 'v6_xmas_box'");
+    if (v6.rows.length === 0) {
+      await db.query(
+        'INSERT INTO products (name, sort_order, active) VALUES (?, ?, ?)',
+        ['Limited Edition XMas Box', 5, 1]
+      );
+      await db.query("INSERT INTO migration_versions (version) VALUES ('v6_xmas_box')");
+      console.log('v6 migration: added Limited Edition XMas Box');
+    }
+
     // v5: new spark activities — BZ01–BZ13 (bedazzle_games, active=0) + BB01–BB08 (studio_games, active=1)
     var v5 = await db.query("SELECT version FROM migration_versions WHERE version = 'v5_spark_activities'");
     if (v5.rows.length === 0) {
