@@ -644,7 +644,9 @@ body {
 .boxselect-grid .option-btn { width: 100%; }
 .hero-box { font-size: .85rem; color: var(--mid); }
 .hero-box strong { color: var(--text); font-weight: 600; }
-.change-box-link { color: var(--accent); text-decoration: underline; }
+/* Mobile hero: "change box" pill next to the language pill, aligned right */
+.hero-pill-row { display: flex; justify-content: flex-end; gap: .5rem; align-self: flex-end; }
+.hero-pill-row .lang-btn-hero { align-self: auto; }
 /* Odd number of home tiles (XMas box): last tile spans two columns */
 .hero-swatches .swatch-tile.tile-wide { grid-column: span 2; }
 @media (max-width: 600px) {

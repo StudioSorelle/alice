@@ -46,8 +46,8 @@
       <li data-box-hide="xmas"><a href="#" data-view="mix" data-i18n="nav.mix">Mix your moment</a></li>
       <li><a href="#" data-view="moment" data-i18n="nav.share">Share your moment</a></li>
       <li data-box-only="xmas"><a href="#" data-view="learn" data-i18n="nav.learn">Learn your moment</a></li>
-      <li><a href="#" class="change-box-link" data-action="change-box" data-i18n="nav.changebox">Change box</a></li>
     </ul>
+    <button class="lang-btn" data-action="change-box" data-i18n="nav.changebox">Change box</button>
     <button class="lang-btn" id="langToggle">NL</button>
   </div>
 </nav>
@@ -58,12 +58,15 @@
   <section id="view-home" class="view active">
     <div class="hero">
       <div class="hero-panel">
-        <button class="lang-btn lang-btn-hero" id="langToggleMobile">NL</button>
+        <div class="hero-pill-row">
+          <button class="lang-btn lang-btn-hero" data-action="change-box" data-i18n="nav.changebox">Change box</button>
+          <button class="lang-btn lang-btn-hero" id="langToggleMobile">NL</button>
+        </div>
         <img src="/assets/logo.png" alt="Studio Sorelle" class="hero-logo" onerror="this.style.display='none'">
         <p class="eyebrow" data-i18n="hero.eyebrow">Your kit is open. Now what?</p>
         <h1 class="hero-title">create moments.</h1>
         <p class="hero-body" data-i18n="hero.body" data-i18n-xmas="hero.body.xmas">Six colours, three ways to make something together. Mix, find your theme, or let chance decide.</p>
-        <p class="hero-box"><span data-i18n="box.current">Your box:</span> <strong id="currentBoxName"></strong> · <a href="#" class="change-box-link" data-action="change-box" data-i18n="nav.changebox">Change box</a></p>
+        <p class="hero-box"><span data-i18n="box.current">Your box:</span> <strong id="currentBoxName"></strong></p>
       </div>
       <div class="hero-swatches">
         <a href="https://open.spotify.com/user/31mgcv55qjxjlsvw3stg7me2ujkq" target="_blank" rel="noopener" class="swatch-tile" style="background:#d8c2a7">
@@ -102,7 +105,7 @@
           <h2 class="tile-title" data-i18n="tile.share.title">Share your moment</h2>
           <p class="tile-desc" data-i18n="tile.share.desc" data-i18n-xmas="tile.share.desc.xmas">Upload a photo of your painting and capture the moment forever.</p>
         </button>
-        <button class="swatch-tile st-dark" style="background:#5c4b3a" data-view="learn" data-box-only="xmas">
+        <button class="swatch-tile st-dark" style="background:#6a1f2a" data-view="learn" data-box-only="xmas">
           <p class="tile-num">07</p>
           <div class="tile-visual"><span class="tile-vis-q">&#10022;</span></div>
           <h2 class="tile-title" data-i18n="tile.learn.title">Learn your moment</h2>
