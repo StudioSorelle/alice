@@ -273,35 +273,21 @@
   },
   "xmas": {
     "intro_solo": {
-      "nl": "Je decoreert een eigen kerstbal om in de kerstboom te hangen. De vorm van de kerstbal is een {shape}. Je versiert de kerstbal door er parels op te kleven in een duidelijk patroon of motief.",
-      "en": "You are decorating your own Christmas ornament to hang in the Christmas tree. The ornament is shaped like a {shape}. You decorate it by attaching pearls to it in a clear pattern or motif."
+      "nl": "Je maakt een eigen kersthanger om in de kerstboom te hangen. De basis is een platte figuur in {felt} vilt, geknipt in de vorm van het motief dat je kiest. Op het vilt breng je parels aan die het figuurtje versieren en duidelijk afsteken tegen het vilt. Aan de bovenkant komt een lintje, zodat je de hanger in de kerstboom kan hangen.",
+      "en": "You are making your own Christmas ornament to hang in the Christmas tree. The base is a flat figure made of {felt} felt, cut out in the shape of the motif you choose. On the felt you attach pearls that decorate the figure and clearly stand out against the felt. A ribbon loop at the top lets you hang the ornament in the Christmas tree."
     },
     "intro_group": {
-      "nl": "Jullie zijn met {count} personen en elke persoon decoreert een eigen kerstbal om in de kerstboom te hangen. De kerstballen hebben de vorm van een {shape}. Iedereen versiert de eigen kerstbal door er parels op te kleven in een duidelijk patroon of motief. De kerstballen zijn verschillend maar vormen samen een mooie, samenhangende set.",
-      "en": "There are {count} of you and each person decorates their own Christmas ornament to hang in the Christmas tree. The ornaments are shaped like a {shape}. Everyone decorates their own ornament by attaching pearls to it in a clear pattern or motif. The ornaments are different but form a beautiful, coordinated set together."
+      "nl": "Jullie zijn met {count} personen en elke persoon maakt een eigen kersthanger om in de kerstboom te hangen. De basis is telkens een platte figuur in {felt} vilt, geknipt in de vorm van het gekozen motief. Iedereen versiert de eigen vilten figuur met parels die duidelijk afsteken tegen het vilt. De kersthangers zijn verschillend maar vormen samen een mooie, samenhangende set in de kerstboom.",
+      "en": "There are {count} of you and each person makes their own Christmas ornament to hang in the Christmas tree. Each base is a flat figure made of {felt} felt, cut out in the shape of the chosen motif. Everyone decorates their own felt figure with pearls that clearly stand out against the felt. The ornaments are different but form a beautiful, coordinated set together in the Christmas tree."
     },
     "colours": {
       "nl": "Kleuren: gebruik parels in de warme Studio Sorelle-tinten — ivoor/crème, bordeauxrood, terracotta, warm zandkleur en beige.",
       "en": "Colours: use pearls in the warm Studio Sorelle tones — ivory/cream, burgundy red, terracotta, warm sand and beige."
     },
-    "shapes": {
-      "circle": {
-        "nl": "cirkel",
-        "en": "circle"
-      },
-      "heart": {
-        "nl": "hart",
-        "en": "heart"
-      },
-      "star": {
-        "nl": "ster",
-        "en": "star"
-      }
-    },
     "styles": {
       "Minimalist": {
-        "nl": "Stijl — Minimalistisch: weinig parels, veel lege ruimte op de kerstbal. Eén eenvoudige lijn of vorm die sterk is door zijn eenvoud.",
-        "en": "Style — Minimalist: few pearls, lots of empty space on the ornament. One simple line or shape that is strong through its simplicity."
+        "nl": "Stijl — Minimalistisch: weinig parels, veel zichtbaar vilt. Eén eenvoudige lijn of accent dat sterk is door zijn eenvoud.",
+        "en": "Style — Minimalist: few pearls, lots of visible felt. One simple line or accent that is strong through its simplicity."
       },
       "Geometric": {
         "nl": "Stijl — Geometrisch: de parels vormen strakke geometrische patronen zoals rechte lijnen, driehoeken, ruiten of concentrische cirkels.",
@@ -322,51 +308,65 @@
     },
     "topics": {
       "Sneeuwvlok": {
-        "nl": "Motief: een sneeuwvlok, opgebouwd uit lijnen van parels die vanuit het midden naar buiten stralen.",
-        "en": "Motif: a snowflake, built from lines of pearls radiating outward from the centre."
+        "nl": "Motief: een sneeuwvlok. Het vilt wordt als sneeuwvlok geknipt en de parels volgen de armen van de vlok vanuit het midden.",
+        "en": "Motif: a snowflake. The felt is cut as a snowflake and the pearls follow the arms of the flake from the centre."
       },
       "Kerstboom": {
-        "nl": "Motief: een kerstboom, met parels als contour en enkele parels als versiering of piek.",
-        "en": "Motif: a Christmas tree, with pearls forming the outline and a few pearls as baubles or a topper."
+        "nl": "Motief: een kerstboompje. Het vilt wordt als kerstboompje geknipt en de parels vormen de versiering en een piek.",
+        "en": "Motif: a small Christmas tree. The felt is cut as a small tree and the pearls form the decorations and a topper."
       },
       "Ster": {
-        "nl": "Motief: een ster, gevormd door parels, als centraal element op de kerstbal.",
-        "en": "Motif: a star, formed by pearls, as the central element on the ornament."
+        "nl": "Motief: een ster. Het vilt wordt als ster geknipt en de parels volgen de contour of vullen het midden.",
+        "en": "Motif: a star. The felt is cut as a star and the pearls follow the outline or fill the centre."
       },
       "Hartjes": {
-        "nl": "Motief: een of meerdere hartjes, gevormd door parels.",
-        "en": "Motif: one or more small hearts, formed by pearls."
+        "nl": "Motief: een hartje. Het vilt wordt als hart geknipt en de parels versieren het hart, bv. als rand of met kleine hartjes erin.",
+        "en": "Motif: a heart. The felt is cut as a heart and the pearls decorate it, e.g. as a border or with small hearts inside."
       },
       "Initialen": {
-        "nl": "Motief: een initiaal of een korte naam, gelegd met parels. Kies duidelijke, eenvoudige letters.",
-        "en": "Motif: an initial or a short name, laid out in pearls. Choose clear, simple letters."
+        "nl": "Motief: een initiaal. Het vilt wordt in de vorm van een letter geknipt en de parels volgen de lijn van de letter.",
+        "en": "Motif: an initial. The felt is cut in the shape of a letter and the pearls follow the line of the letter."
       },
       "Rendier": {
-        "nl": "Motief: een eenvoudig rendierhoofdje met gewei, in een simpele contour van parels.",
-        "en": "Motif: a simple reindeer head with antlers, in a simple outline of pearls."
+        "nl": "Motief: een rendierhoofdje met gewei. Het vilt wordt in die vorm geknipt en de parels tekenen het gewei, de ogen en de neus.",
+        "en": "Motif: a reindeer head with antlers. The felt is cut in that shape and the pearls mark the antlers, eyes and nose."
       },
       "Sneeuwman": {
-        "nl": "Motief: een eenvoudige sneeuwman, opgebouwd uit twee of drie cirkels van parels.",
-        "en": "Motif: a simple snowman, built from two or three circles of pearls."
+        "nl": "Motief: een sneeuwman. Het vilt wordt als sneeuwman geknipt en de parels vormen de knoopjes, ogen en sjaal.",
+        "en": "Motif: a snowman. The felt is cut as a snowman and the pearls form the buttons, eyes and scarf."
       },
       "Zuurstok": {
-        "nl": "Motief: een zuurstok met afwisselende strepen van parels in twee kleuren.",
-        "en": "Motif: a candy cane with alternating stripes of pearls in two colours."
+        "nl": "Motief: een zuurstok. Het vilt wordt als zuurstok geknipt en de parels vormen afwisselende strepen.",
+        "en": "Motif: a candy cane. The felt is cut as a candy cane and the pearls form alternating stripes."
       }
     },
     "level": {
       "Relaxed": {
-        "nl": "Niveau — Ontspannen: heel eenvoudig. Eén lijn of rand van parels, of één kleine, simpele vorm. Haalbaar voor iedereen, zonder voorkennis.",
-        "en": "Level — Relaxed: very simple. One line or border of pearls, or one small, simple shape. Achievable for everyone, without prior experience."
+        "nl": "Niveau — Ontspannen: heel eenvoudig. Een eenvoudige vilten vorm met één lijn of rand van parels. Haalbaar voor iedereen, zonder voorkennis.",
+        "en": "Level — Relaxed: very simple. A simple felt shape with one line or border of pearls. Achievable for everyone, without prior experience."
       },
       "Balanced": {
-        "nl": "Niveau — Gebalanceerd: een eenvoudig patroon of motief met 2–3 elementen (bv. een motief in het midden plus een rand). Nog steeds goed haalbaar zonder voorkennis.",
-        "en": "Level — Balanced: a simple pattern or motif with 2–3 elements (e.g. a central motif plus a border). Still easily achievable without prior experience."
+        "nl": "Niveau — Gebalanceerd: een herkenbare vilten vorm met 2–3 parel-elementen (bv. een rand plus enkele accenten). Nog steeds goed haalbaar zonder voorkennis.",
+        "en": "Level — Balanced: a recognisable felt shape with 2–3 pearl elements (e.g. a border plus a few accents). Still easily achievable without prior experience."
       },
       "Ambitious": {
-        "nl": "Niveau — Ambitieus: een gedetailleerd patroon dat de hele kerstbal bedekt, met meerdere parelkleuren en een duidelijke opbouw. Vraagt geduld, maar blijft haalbaar voor een amateur.",
-        "en": "Level — Ambitious: a detailed pattern covering the whole ornament, with several pearl colours and a clear structure. Takes patience, but remains achievable for an amateur."
+        "nl": "Niveau — Ambitieus: een gedetailleerde vilten figuur die bijna volledig met parels versierd is, met meerdere parelkleuren en een duidelijke opbouw. Vraagt geduld, maar blijft haalbaar voor een amateur.",
+        "en": "Level — Ambitious: a detailed felt figure almost fully decorated with pearls, with several pearl colours and a clear structure. Takes patience, but remains achievable for an amateur."
       }
+    },
+    "felt": {
+      "bordeaux": {
+        "nl": "bordeaux",
+        "en": "burgundy"
+      },
+      "beige": {
+        "nl": "beige",
+        "en": "beige"
+      }
+    },
+    "topic_any": {
+      "nl": "Motief: vrije keuze. Kies een eenvoudige kerstvorm voor het vilt (bv. een ster, een boompje of een hartje) en versier die met parels.",
+      "en": "Motif: free choice. Choose a simple Christmas shape for the felt (e.g. a star, a small tree or a heart) and decorate it with pearls."
     }
   }
 }

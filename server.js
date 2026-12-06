@@ -165,12 +165,10 @@ app.post('/api/inspire', function (req, res) {
     return res.status(400).json({ error: 'Please answer the questions first.' });
   var box = answers[1] ? answers[1].answer : '';
   if (getBoxKey(box) === 'xmas') {
-    // Shape is picked once here and returned, so the image uses the same shape as the text
-    var shape = XMAS_SHAPES[Math.floor(Math.random() * XMAS_SHAPES.length)];
+    var feltColour = req.body.feltColour === 'beige' ? 'beige' : 'bordeaux';
     return res.json({
-      idea:   buildXmasIdea(answers, lang, shape),
-      ideaEn: buildXmasIdea(answers, 'en', shape),
-      shape:  shape
+      idea:   buildXmasIdea(answers, lang, feltColour),
+      ideaEn: buildXmasIdea(answers, 'en', feltColour)
     });
   }
   res.json({
@@ -179,9 +177,24 @@ app.post('/api/inspire', function (req, res) {
   });
 });
 
-var XMAS_SHAPES = ['circle', 'heart', 'star'];
+// XMas box: the felt is cut in the shape of the motif the user picks (topic step).
+// Preset topic keys → English shape for the image prompt; free text is used as typed.
+var XMAS_FELT_SHAPES_EN = {
+  Sneeuwvlok: 'snowflake',
+  Kerstboom:  'Christmas tree',
+  Ster:       'star',
+  Hartjes:    'heart',
+  Initialen:  'letter (initial)',
+  Rendier:    'reindeer head',
+  Sneeuwman:  'snowman',
+  Zuurstok:   'candy cane'
+};
+var XMAS_FELT_COLOURS_EN = {
+  bordeaux: 'deep burgundy / bordeaux red (#6a1f2a)',
+  beige:    'warm beige (#d8c2a7)'
+};
 
-function buildXmasIdea(answers, lang, shape) {
+function buildXmasIdea(answers, lang, feltColour) {
   var l = lang === 'nl' ? 'nl' : 'en';
   var X = PROMPTS.xmas;
   // answers[0]=group, answers[1]=product, answers[2]=style, answers[3]=topic, answers[5]=level (no time question)
@@ -189,11 +202,10 @@ function buildXmasIdea(answers, lang, shape) {
   var style = answers[2] ? answers[2].answer : '';
   var topic = answers[3] ? (answers[3].answer || '').trim() : '';
   var level = answers[5] ? answers[5].answer : 'Balanced';
-  var shapeName = (X.shapes[shape] || X.shapes.circle)[l];
   var parts = [];
 
   var intro = group === 'Alone' ? X.intro_solo[l] : X.intro_group[l].replace(/\{count\}/g, group);
-  parts.push(intro.replace(/\{shape\}/g, shapeName));
+  parts.push(intro.replace(/\{felt\}/g, X.felt[feltColour][l]));
 
   var styleDef = X.styles[style];
   if (styleDef && styleDef[l]) parts.push(styleDef[l]);
@@ -202,8 +214,10 @@ function buildXmasIdea(answers, lang, shape) {
     var topicDef = X.topics[topic];
     if (topicDef && topicDef[l]) parts.push(topicDef[l]);
     else parts.push(l === 'nl'
-      ? 'Motief: ' + topic + '. Dit is het centrale motief op de kerstbal, gelegd met parels.'
-      : 'Motif: ' + topic + '. This is the central motif on the ornament, laid out in pearls.');
+      ? 'Motief: ' + topic + '. Het vilt wordt in deze vorm geknipt en de parels versieren het figuurtje.'
+      : 'Motif: ' + topic + '. The felt is cut in this shape and the pearls decorate the figure.');
+  } else {
+    parts.push(X.topic_any[l]);
   }
 
   parts.push(X.colours[l]);
@@ -345,7 +359,7 @@ var MINI_PROMPT_SUFFIX = 'acrylic paint on a small square canvas with clearly vi
 
 var TOTE_PROMPT_SUFFIX = 'acrylic paint on a white cotton tote bag with clearly visible brushstrokes, fabric texture visible beneath the paint, photographed flat lay on a clean light background, bold simple graphic design that works on textile, a beginner can paint this on a tote bag, Studio Sorelle tote kit reference image';
 
-var XMAS_PROMPT_SUFFIX = 'pearls in warm Studio Sorelle colours: ivory and cream, deep burgundy red (#6a1f2a), terracotta (#c48a6a), warm sand (#ffe7c2) and beige (#d8c2a7), photographed on a soft warm cream background with a hint of festive Christmas atmosphere (a few out-of-focus fir branches or warm fairy lights), pearls sharply in focus, simple pattern a beginner can recreate, Studio Sorelle Christmas kit reference image';
+var XMAS_PROMPT_SUFFIX = 'pearls in warm Studio Sorelle colours: ivory and cream, deep burgundy red (#6a1f2a), terracotta (#c48a6a), warm sand (#ffe7c2) and beige (#d8c2a7), visible soft felt texture, the ornament hanging in a Christmas tree with green fir branches around it and softly blurred warm fairy lights in the background, felt and pearls sharply in focus, simple figure a beginner can recreate, cosy handmade look, Studio Sorelle Christmas kit reference image';
 
 function trimIdea(text, maxLen) {
   if (text.length <= maxLen) return text;
@@ -358,7 +372,7 @@ function trimIdea(text, maxLen) {
 
 app.post('/api/generate-image', async (req, res) => {
   if (!replicate) return res.status(503).json({ error: 'Image generation not configured. Set REPLICATE_API_TOKEN.' });
-  const { idea, style, topic, box, group, paintTogether, shape } = req.body;
+  const { idea, style, topic, box, group, paintTogether, feltColour } = req.body;
   try {
     const boxKey    = getBoxKey(box || '');
     const groupVal  = group || 'Alone';
@@ -368,12 +382,16 @@ app.post('/api/generate-image', async (req, res) => {
     var productIntro;
 
     if (boxKey === 'xmas') {
-      const shapeEn = XMAS_SHAPES.indexOf(shape) >= 0 ? shape : 'circle';
-      const ornament = shapeEn + '-shaped Christmas tree ornament';
+      const topicClean = (topic || '').trim();
+      const shapeEn = (!topicClean || topicClean === '__any__')
+        ? 'simple Christmas shape (for example a star, a small tree or a heart)'
+        : (XMAS_FELT_SHAPES_EN[topicClean] || topicClean);
+      const colourEn = XMAS_FELT_COLOURS_EN[feltColour] || XMAS_FELT_COLOURS_EN.bordeaux;
+      const felt = 'flat piece of thick soft ' + colourEn + ' felt, cut out in the shape of a ' + shapeEn;
       if (count === 1) {
-        productIntro = 'Studio Sorelle limited edition Christmas kit. Generate a photorealistic image of a single handmade ' + ornament + ' (approximately 8 cm), decorated with small pearls glued onto its surface in a clear, recognisable pattern. The ornament hangs from a thin ribbon and is fully visible.';
+        productIntro = 'Studio Sorelle limited edition Christmas kit. Generate a photorealistic close-up image of a single handmade Christmas hanging ornament made from a ' + felt + ' (approximately 10 cm), decorated with small pearls attached onto the felt. The pearls clearly contrast with the felt and form a recognisable figure or decoration. The ornament hangs from a thin ribbon loop on a branch of a real Christmas tree and is fully visible. It is a flat felt ornament, NOT a round glass bauble or ball.';
       } else {
-        productIntro = 'Studio Sorelle limited edition Christmas kit for ' + count + ' people. Generate a photorealistic image showing exactly ' + count + ' handmade ' + ornament + 's (approximately 8 cm each) side by side, one per person. Every ornament must be clearly and fully visible. Each ornament is decorated with small pearls glued onto its surface in a different but coordinating pattern, so together they form one set.';
+        productIntro = 'Studio Sorelle limited edition Christmas kit for ' + count + ' people. Generate a photorealistic image showing exactly ' + count + ' handmade Christmas hanging ornaments, one per person, hanging next to each other from thin ribbon loops on the branches of a real Christmas tree. Each ornament is a ' + felt + ' (approximately 10 cm), decorated with small pearls attached onto the felt. The pearls clearly contrast with the felt. Every ornament must be clearly and fully visible. The pearl decorations are different but coordinating, so together they form one set. They are flat felt ornaments, NOT round glass baubles or balls.';
       }
     } else if (boxKey === 'mini') {
       // Mini: every person gets 2 canvases → total = count × 2
@@ -431,7 +449,8 @@ app.post('/api/generate-image', async (req, res) => {
       : boxKey === 'baby' ? 'photorealistic flat-lay showing a white baby bodysuit and a white baby bib with acrylic paint designs applied directly on the fabric, both items clearly recognisable, clean neutral background, bright and soft lighting, Studio Sorelle baby kit reference image'
       : CANVAS_PROMPT_SUFFIX;
 
-    const imagePrompt = productIntro + '\n\nThe painting shows: ' + styleContent + '\n\n' + presentationSuffix;
+    const contentLabel = boxKey === 'xmas' ? 'The ornament design: ' : 'The painting shows: ';
+    const imagePrompt = productIntro + '\n\n' + contentLabel + styleContent + '\n\n' + presentationSuffix;
 
     console.log('[generate-image] model: flux-schnell | prompt:\n' + imagePrompt);
 

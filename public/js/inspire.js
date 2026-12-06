@@ -49,6 +49,11 @@
     { key: 'xtopic.sneeuwman',  val: 'Sneeuwman' },
     { key: 'xtopic.zuurstok',   val: 'Zuurstok' }
   ];
+  // XMas box: colour of the felt in the kit
+  var FELT_COLOURS = [
+    { key: 'felt.bordeaux', val: 'bordeaux' },
+    { key: 'felt.beige',    val: 'beige' }
+  ];
   var TIMES = [
     { key: 'time.30min', val: '30 minutes' },
     { key: 'time.1h',    val: '1 hour' },
@@ -66,7 +71,7 @@
 
   var state = {
     step: 0, answers: [], box: '',
-    idea: '', ideaEn: '', shape: '', imageCount: 0, currentImageUrl: '',
+    idea: '', ideaEn: '', feltColour: '', imageCount: 0, currentImageUrl: '',
     paintTogether: null   // true=together, false=separate, null=not asked
   };
 
@@ -87,6 +92,7 @@
   function getSlots() {
     var slots = ['group'];
     if (needsTogetherStep()) slots.push('together');
+    if (isXmas()) slots.push('felt');
     slots.push('style', 'topic');
     if (!isXmas()) slots.push('time');
     slots.push('level');
@@ -128,6 +134,10 @@
       html += '<button class="option-btn' + togSel + '" data-val="together">' + t('inspire.together.yes') + '</button>';
       html += '<button class="option-btn' + sepSel + '" data-val="separate">' + t('inspire.together.no') + '</button>';
       html += '</div>';
+
+    } else if (slot === 'felt') {
+      html += '<p class="flow-question">' + t('inspire.q.felt.xmas') + '</p>';
+      html += optionGrid(FELT_COLOURS, state.feltColour);
 
     } else if (slot === 'style') {
       html += '<p class="flow-question">' + t(xmas ? 'inspire.q2.xmas' : 'inspire.q2') + '</p>';
@@ -174,6 +184,7 @@
 
   function slotAnswered(slot) {
     if (slot === 'together') return state.paintTogether !== null;
+    if (slot === 'felt') return !!state.feltColour;
     var v = state.answers[ANSWER_IDX[slot]];
     return !!(v && v.length);
   }
@@ -228,7 +239,8 @@
         grid.addEventListener('click', function (e) {
           var btn = e.target.closest('.option-btn');
           if (!btn) return;
-          state.answers[ANSWER_IDX[slot]] = btn.getAttribute('data-val');
+          if (slot === 'felt') state.feltColour = btn.getAttribute('data-val');
+          else state.answers[ANSWER_IDX[slot]] = btn.getAttribute('data-val');
           // Changing the group can add/remove the together step; reset its answer
           if (slot === 'group') state.paintTogether = null;
           grid.querySelectorAll('.option-btn').forEach(function (b) { b.classList.remove('active'); });
@@ -268,6 +280,7 @@
       body: JSON.stringify({
         answers: answers,
         lang: window.currentLang || 'en',
+        feltColour: state.feltColour,
         paintTogether: needsTogetherStep() ? state.paintTogether : null
       })
     })
@@ -276,7 +289,6 @@
         if (data.error) { showError(data.error); return; }
         state.idea   = data.idea;
         state.ideaEn = data.ideaEn || data.idea;
-        state.shape  = data.shape || '';
         state.imageCount = 0;
         state.currentImageUrl = '';
         renderResult(document.getElementById('inspire-flow'));
@@ -332,7 +344,7 @@
         topic: state.answers[3],
         box: state.box,
         group: state.answers[0],
-        shape: state.shape,
+        feltColour: state.feltColour,
         paintTogether: needsTogetherStep() ? state.paintTogether : null
       })
     })
@@ -371,7 +383,7 @@
     state.box = window.getSelectedBox ? window.getSelectedBox() : '';
     state.idea = '';
     state.ideaEn = '';
-    state.shape = '';
+    state.feltColour = '';
     state.imageCount = 0;
     state.currentImageUrl = '';
     state.paintTogether = null;
