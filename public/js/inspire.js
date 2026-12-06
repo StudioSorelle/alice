@@ -88,9 +88,16 @@
     return !!group && group !== 'Alone' && boxKey() === 'canvas';
   }
 
+  // "How many people?" is only asked for the canvas and mini canvas boxes;
+  // the other boxes (tote, baby, XMas) always get a single-person idea.
+  function asksGroup() {
+    var key = boxKey();
+    return key === 'canvas' || key === 'mini';
+  }
+
   // Ordered list of question slots for the current box and answers
   function getSlots() {
-    var slots = ['group'];
+    var slots = asksGroup() ? ['group'] : [];
     if (needsTogetherStep()) slots.push('together');
     if (isXmas()) slots.push('felt');
     slots.push('style', 'topic');
@@ -387,6 +394,7 @@
     state.imageCount = 0;
     state.currentImageUrl = '';
     state.paintTogether = null;
+    if (!asksGroup()) state.answers[0] = 'Alone';
     render();
   };
 })();
