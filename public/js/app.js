@@ -57,6 +57,11 @@
     // Renumber visible tiles and tell the grid how many there are
     var grid = document.querySelector('.hero-swatches');
     if (grid) {
+      // Tiles marked data-box-first come first for that box (e.g. Learn for the XMas box), last otherwise
+      grid.querySelectorAll('[data-box-first]').forEach(function (el) {
+        if (el.getAttribute('data-box-first').split(' ').indexOf(key) >= 0) grid.insertBefore(el, grid.firstChild);
+        else grid.appendChild(el);
+      });
       var visible = Array.prototype.filter.call(grid.querySelectorAll('.swatch-tile'), function (el) { return el.style.display !== 'none'; });
       visible.forEach(function (el, i) {
         var num = el.querySelector('.tile-num');
@@ -111,7 +116,12 @@
       .then(function (r) { return r.json(); })
       .then(function (products) {
         var saved = getBox();
-        var stillActive = saved && products.some(function (p) { return p.name === saved.name; });
+        // Match by id as well, so a renamed box keeps working; store its current name
+        var current = saved && products.filter(function (p) {
+          return p.name === saved.name || (saved.id != null && String(p.id) === String(saved.id));
+        })[0];
+        var stillActive = !!current;
+        if (current && current.name !== saved.name) { setBox(current); saved = getBox(); }
         if (saved && !stillActive) clearBox();
         if (forceSelect || !stillActive) showBoxSelect(products);
         else enterApp(saved.name);

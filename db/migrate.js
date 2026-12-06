@@ -952,6 +952,15 @@ async function migrate() {
       console.log('v6 migration: added Limited Edition XMas Box');
     }
 
+    // v7: rename the XMas box (also on moments already shared with the old name)
+    var v7 = await db.query("SELECT version FROM migration_versions WHERE version = 'v7_rename_xmas_box'");
+    if (v7.rows.length === 0) {
+      await db.query("UPDATE products SET name = 'Our Crafty Christmas moment' WHERE name = 'Limited Edition XMas Box'");
+      await db.query("UPDATE moments SET product = 'Our Crafty Christmas moment' WHERE product = 'Limited Edition XMas Box'");
+      await db.query("INSERT INTO migration_versions (version) VALUES ('v7_rename_xmas_box')");
+      console.log('v7 migration: renamed XMas box to Our Crafty Christmas moment');
+    }
+
     // v5: new spark activities — BZ01–BZ13 (bedazzle_games, active=0) + BB01–BB08 (studio_games, active=1)
     var v5 = await db.query("SELECT version FROM migration_versions WHERE version = 'v5_spark_activities'");
     if (v5.rows.length === 0) {
