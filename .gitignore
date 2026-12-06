@@ -3,3 +3,6 @@ node_modules/
 .DS_Store
 npm-debug.log*
 *.log
+
+# XMas instruction videos (hosted on Cloudflare R2, not in git)
+XMAS videos/

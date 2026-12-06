@@ -359,7 +359,7 @@ var MINI_PROMPT_SUFFIX = 'acrylic paint on a small square canvas with clearly vi
 
 var TOTE_PROMPT_SUFFIX = 'acrylic paint on a white cotton tote bag with clearly visible brushstrokes, fabric texture visible beneath the paint, photographed flat lay on a clean light background, bold simple graphic design that works on textile, a beginner can paint this on a tote bag, Studio Sorelle tote kit reference image';
 
-var XMAS_PROMPT_SUFFIX = 'pearls in warm Studio Sorelle colours: ivory and cream, deep burgundy red (#6a1f2a), terracotta (#c48a6a), warm sand (#ffe7c2) and beige (#d8c2a7), visible soft felt texture, the ornament hanging in a Christmas tree with green fir branches around it and softly blurred warm fairy lights in the background, felt and pearls sharply in focus, simple figure a beginner can recreate, cosy handmade look, Studio Sorelle Christmas kit reference image';
+var XMAS_PROMPT_SUFFIX = 'only small pearls (no large pearls or big beads), in warm Studio Sorelle colours: ivory and cream, deep burgundy red (#6a1f2a), terracotta (#c48a6a), warm sand (#ffe7c2) and beige (#d8c2a7), visible soft felt texture, the ornament hanging in a Christmas tree with green fir branches around it and softly blurred warm fairy lights in the background, felt and pearls sharply in focus, simple figure a beginner can recreate, cosy handmade look, Studio Sorelle Christmas kit reference image';
 
 function trimIdea(text, maxLen) {
   if (text.length <= maxLen) return text;
@@ -388,10 +388,12 @@ app.post('/api/generate-image', async (req, res) => {
         : (XMAS_FELT_SHAPES_EN[topicClean] || topicClean);
       const colourEn = XMAS_FELT_COLOURS_EN[feltColour] || XMAS_FELT_COLOURS_EN.bordeaux;
       const felt = 'flat piece of thick soft ' + colourEn + ' felt, cut out in the shape of a ' + shapeEn;
+      // The kit only contains small pearls
+      const pearlSize = ' Only small pearls are used, all of the same small size (a few millimetres); there are NO large pearls, big beads or oversized gems.';
       if (count === 1) {
-        productIntro = 'Studio Sorelle limited edition Christmas kit. Generate a photorealistic close-up image of a single handmade Christmas hanging ornament made from a ' + felt + ' (approximately 10 cm), decorated with small pearls attached onto the felt. The pearls clearly contrast with the felt and form a recognisable figure or decoration. The ornament hangs from a thin ribbon loop on a branch of a real Christmas tree and is fully visible. It is a flat felt ornament, NOT a round glass bauble or ball.';
+        productIntro = 'Studio Sorelle limited edition Christmas kit. Generate a photorealistic close-up image of a single handmade Christmas hanging ornament made from a ' + felt + ' (approximately 10 cm), decorated with small pearls attached onto the felt. The pearls clearly contrast with the felt and form a recognisable figure or decoration. The ornament hangs from a thin ribbon loop on a branch of a real Christmas tree and is fully visible. It is a flat felt ornament, NOT a round glass bauble or ball.' + pearlSize;
       } else {
-        productIntro = 'Studio Sorelle limited edition Christmas kit for ' + count + ' people. Generate a photorealistic image showing exactly ' + count + ' handmade Christmas hanging ornaments, one per person, hanging next to each other from thin ribbon loops on the branches of a real Christmas tree. Each ornament is a ' + felt + ' (approximately 10 cm), decorated with small pearls attached onto the felt. The pearls clearly contrast with the felt. Every ornament must be clearly and fully visible. The pearl decorations are different but coordinating, so together they form one set. They are flat felt ornaments, NOT round glass baubles or balls.';
+        productIntro = 'Studio Sorelle limited edition Christmas kit for ' + count + ' people. Generate a photorealistic image showing exactly ' + count + ' handmade Christmas hanging ornaments, one per person, hanging next to each other from thin ribbon loops on the branches of a real Christmas tree. Each ornament is a ' + felt + ' (approximately 10 cm), decorated with small pearls attached onto the felt. The pearls clearly contrast with the felt. Every ornament must be clearly and fully visible. The pearl decorations are different but coordinating, so together they form one set. They are flat felt ornaments, NOT round glass baubles or balls.' + pearlSize;
       }
     } else if (boxKey === 'mini') {
       // Mini: every person gets 2 canvases → total = count × 2
@@ -755,7 +757,11 @@ function buildInspireIdea(answers, lang, paintTogether) {
 
 // ── Config ──
 app.get('/api/config', function (req, res) {
-  res.json({ feedbackUrl: process.env.FEEDBACK_URL || 'https://tally.so/r/Y5vrJq' });
+  var r2Public = (process.env.CLOUDFLARE_R2_PUBLIC_URL || '').replace(/\/$/, '');
+  res.json({
+    feedbackUrl: process.env.FEEDBACK_URL || 'https://tally.so/r/Y5vrJq',
+    learnVideoBase: r2Public ? r2Public + '/learn/xmas' : ''   // XMas instruction videos (stap-NN.mp4)
+  });
 });
 
 // ── Gallery: public approved moments ──

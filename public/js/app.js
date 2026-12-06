@@ -211,6 +211,7 @@
     if (name === 'spark' && typeof window.initSpark === 'function') setTimeout(window.initSpark, 60);
     if (name === 'moment' && typeof window.initMoment === 'function') setTimeout(window.initMoment, 60);
     if (name === 'gallery' && typeof window.initGallery === 'function') setTimeout(window.initGallery, 60);
+    if (name === 'learn' && typeof window.initLearn === 'function') setTimeout(window.initLearn, 60);
   }
   window.showView = showView;
 
